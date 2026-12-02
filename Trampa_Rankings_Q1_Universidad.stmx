@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xmile version="1.0" xmlns="http://docs.oasis-open.org/xmile/ns/XMILE/v1.0" xmlns:isee="http://iseesystems.com/XMILE">
+  <header>
+    <smile version="1.0" namespace="std, isee"/>
+    <name>Trampa_Rankings_Q1_Universidad</name>
+    <uuid>metis-rankings-q1-2026-12-02</uuid>
+    <vendor>METIS Lab — UNAB</vendor>
+    <product version="3.4" lang="es">METIS Lab Academic Governance Generator</product>
+  </header>
+  <sim_specs isee:sim_duration="1.5" isee:simulation_delay="0.05" method="RK4" time_units="Years">
+    <start>2023</start>
+    <stop>2050</stop>
+    <dt reciprocal="true">32</dt>
+  </sim_specs>
+  <model>
+    <variables>
+      <stock name="Talento_Humano_Motivado"><eqn>100.0</eqn><inflow>Atraccion_Docente</inflow><outflow>Colapso_Burnout</outflow><outflow>Fuga_Talento_Senior</outflow><units>Index</units></stock>
+      <stock name="Calidad_Intelectual_Territorio"><eqn>100.0</eqn><inflow>Generacion_Conocimiento_Real</inflow><outflow>Erosion_Calidad_Misional</outflow><units>Index</units></stock>
+      <stock name="Reputacion_Administrativa_Mapa"><eqn>18.0</eqn><inflow>Impulso_Ranking_Organico</inflow><inflow>Impulso_Gaming_Bibliometrico</inflow><outflow>Purga_Integridad_IRIS</outflow><units>Score</units></stock>
+      <stock name="Erosion_Integridad_Acumulada"><eqn>0.0</eqn><inflow>Acumulacion_Anomalias</inflow><outflow>Saneamiento_Etico</outflow><units>RiskUnits</units></stock>
+      <stock name="Presupuesto_Incentivos_SMMLV"><eqn>0.0</eqn><inflow>Gasto_Incentivos_Transaccionales</inflow><units>SMMLV</units></stock>
+      <stock name="Produccion_Cientifica_Genuina"><eqn>0.0</eqn><inflow>Flujo_Productos_Sustantivos</inflow><units>Products</units></stock>
+
+      <flow name="Atraccion_Docente"><eqn>(2.1 + 1.8 * Peso_Canasta_DORA + 1.5 * Proteccion_Tiempo) * (Calidad_Intelectual_Territorio / 100)</eqn><units>Index/Years</units></flow>
+      <flow name="Colapso_Burnout"><eqn>Talento_Humano_Motivado * (0.018 + 0.036 * Presion_KPI * (1 - 0.58 * Proteccion_Tiempo))</eqn><units>Index/Years</units></flow>
+      <flow name="Fuga_Talento_Senior"><eqn>Talento_Humano_Motivado * 0.012 * MAX(0, Presion_KPI - 0.55) * (1 - 0.65 * Peso_Canasta_DORA)</eqn><units>Index/Years</units></flow>
+      <flow name="Generacion_Conocimiento_Real"><eqn>(3.4 + 2.6 * Peso_Canasta_DORA + 1.8 * Proteccion_Tiempo) * (Talento_Humano_Motivado / 100) * (1 - Calidad_Intelectual_Territorio / 112)</eqn><units>Index/Years</units></flow>
+      <flow name="Erosion_Calidad_Misional"><eqn>Calidad_Intelectual_Territorio * (0.014 + 0.028 * Presion_KPI * (1 - 0.62 * Peso_Canasta_DORA))</eqn><units>Index/Years</units></flow>
+      <flow name="Impulso_Ranking_Organico"><eqn>0.065 * (Calidad_Intelectual_Territorio - Reputacion_Administrativa_Mapa)</eqn><units>Score/Years</units></flow>
+      <flow name="Impulso_Gaming_Bibliometrico"><eqn>2.85 * Tasa_Gaming * (1 - Reputacion_Administrativa_Mapa / 95)</eqn><units>Score/Years</units></flow>
+      <flow name="Purga_Integridad_IRIS"><eqn>IF Erosion_Integridad_Acumulada &gt; 26 AND Auditoria_IRIS &lt; 0.5 THEN 0.36 * Reputacion_Administrativa_Mapa ELSE 0.02 * Reputacion_Administrativa_Mapa * (Erosion_Integridad_Acumulada / 100)</eqn><units>Score/Years</units></flow>
+      <flow name="Acumulacion_Anomalias"><eqn>1.65 * Tasa_Gaming</eqn><units>RiskUnits/Years</units></flow>
+      <flow name="Saneamiento_Etico"><eqn>(0.35 + 1.8 * Auditoria_IRIS) * Erosion_Integridad_Acumulada * 0.12</eqn><units>RiskUnits/Years</units></flow>
+      <flow name="Gasto_Incentivos_Transaccionales"><eqn>(280 + 520 * Incentivo_Agresivo_APC) * (1 + 0.8 * Tasa_Gaming) * (1 - 0.45 * Peso_Canasta_DORA)</eqn><units>SMMLV/Years</units></flow>
+      <flow name="Flujo_Productos_Sustantivos"><eqn>(18 + 16 * Peso_Canasta_DORA) * (Talento_Humano_Motivado / 100) * (Calidad_Intelectual_Territorio / 100)</eqn><units>Products/Years</units></flow>
+
+      <aux name="Ventana_Eval_Meses"><eqn>36.0</eqn><units>Months</units></aux>
+      <aux name="Maduracion_Ingenieria_Meses"><eqn>40.0</eqn><units>Months</units></aux>
+      <aux name="Peso_Canasta_DORA"><eqn>1.0</eqn><units>Dmnl</units></aux>
+      <aux name="Auditoria_IRIS"><eqn>1.0</eqn><units>Dmnl</units></aux>
+      <aux name="Incentivo_Agresivo_APC"><eqn>0.0</eqn><units>Dmnl</units></aux>
+      <aux name="Proteccion_Tiempo"><eqn>1.0</eqn><units>Dmnl</units></aux>
+      <aux name="Ratio_Control"><eqn>MAX(0, (Maduracion_Ingenieria_Meses - Ventana_Eval_Meses) / Maduracion_Ingenieria_Meses)</eqn><units>Dmnl</units></aux>
+      <aux name="Presion_KPI"><eqn>MAX(0.08, MIN(2.2, (0.45 + 0.95 * Ratio_Control + 0.55 * Incentivo_Agresivo_APC) * (1 - 0.52 * Peso_Canasta_DORA) * (1 - 0.35 * Proteccion_Tiempo)))</eqn><units>Dmnl</units></aux>
+      <aux name="Tasa_Gaming"><eqn>MAX(0, (Presion_KPI - 0.32) * 3.8 * (1 - 0.78 * Auditoria_IRIS) * (1 - 0.50 * Peso_Canasta_DORA))</eqn><units>Dmnl</units></aux>
+    </variables>
+    <views>
+      <view isee:show_pages="false" page_width="1100" page_height="760" type="stock_flow">
+        <stock x="240" y="140" name="Talento_Humano_Motivado"/>
+        <stock x="660" y="140" name="Calidad_Intelectual_Territorio"/>
+        <stock x="240" y="340" name="Reputacion_Administrativa_Mapa"/>
+        <stock x="660" y="340" name="Erosion_Integridad_Acumulada"/>
+        <stock x="240" y="520" name="Presupuesto_Incentivos_SMMLV"/>
+        <stock x="660" y="520" name="Produccion_Cientifica_Genuina"/>
+      </view>
+    </views>
+  </model>
+</xmile>
