@@ -1,0 +1,24 @@
+{
+  "title": "Replication Package & Interactive Simulator: The Indicator Trap in University Rankings and Q1 Publication Quotas: Ontological Decoupling, Control-Loop Failure ($ < $), and Polycentric Academic Governance",
+  "upload_type": "software",
+  "description": "Open-science replication archive and interactive RK4 flight simulator accompanying the study submitted to Higher Education.",
+  "creators": [
+    {
+      "name": "Jorge Andrick Parra Valencia",
+      "affiliation": "Faculty of Engineering, Universidad Autónoma de Bucaramanga (UNAB), Bucaramanga, Colombia"
+    },
+    {
+      "name": "Verónica Chajín Ortíz",
+      "affiliation": "Faculty of Engineering, Universidad Autónoma de Bucaramanga (UNAB), Bucaramanga, Colombia"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "keywords": [
+    "System Dynamics",
+    "Open Science",
+    "RK4 Simulator",
+    "Higher Education"
+  ],
+  "publication_date": "2026-12-02"
+}
