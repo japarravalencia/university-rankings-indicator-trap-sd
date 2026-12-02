@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="metis-project-id" content="2026_trampa_rankings_universidades" />
+  <title>The Indicator Trap in University Rankings &amp; Q1 Pressure — RK4 Flight Simulator</title>
+  <style>
+    :root { --bg:#f4f7f6; --card:#ffffff; --navy:#0f2648; --teal:#008080; --crimson:#b92323; --gold:#ba7c0e; --border:#dce4e2; }
+    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; }
+    body { margin:0; background:var(--bg); color:#1b2430; }
+    header { background:var(--navy); color:#fff; padding:18px 26px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { margin:0; font-size:1.10rem; }
+    header p { margin:4px 0 0; font-size:0.82rem; color:#cbd8ea; }
+    .grid { max-width:1280px; margin:20px auto; padding:0 18px 36px; display:grid; grid-template-columns:345px 1fr; gap:18px; }
+    @media (max-width:920px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .presets { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+    button { cursor:pointer; border:1px solid var(--border); background:#f8fafc; color:var(--navy); padding:8px; border-radius:8px; font-weight:700; font-size:0.75rem; }
+    button.primary { background:var(--teal); color:#fff; border-color:var(--teal); grid-column:span 2; }
+    .sl { margin-bottom:11px; font-size:0.8rem; }
+    .sl div { display:flex; justify-content:space-between; font-weight:600; color:#334155; margin-bottom:3px; }
+    input[type=range] { width:100%; accent-color:var(--teal); }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+    @media (max-width:800px) { .kpis { grid-template-columns:repeat(2,1fr); } }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .kpi .t { font-size:0.68rem; text-transform:uppercase; color:#64748b; font-weight:700; }
+    .kpi .v { font-size:1.22rem; font-weight:800; color:var(--navy); margin-top:4px; }
+    .charts { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:820px) { .charts { grid-template-columns:1fr; } }
+    svg.chart { width:100%; height:235px; display:block; background:#fff; border:1px solid #eef2f7; border-radius:8px; }
+    .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:0.74rem; margin-bottom:6px; color:#334155; font-weight:600; }
+    .dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>The Indicator Trap in University Rankings &amp; Q1 Publication Pressure (2023–2050) — RK4 Simulator</h1>
+    <p>Jorge Andrick Parra Valencia &amp; Verónica Chajín Ortíz (Universidad Autónoma de Bucaramanga (UNAB) &middot; japarra@unab.edu.co)</p>
+  </div>
+  <div style="background:rgba(255,255,255,0.14);padding:6px 13px;border-radius:999px;font-size:0.76rem;font-weight:600;">Higher Education &middot; Open Science</div>
+</header>
+<div class="grid">
+  <aside class="card">
+    <h3 style="margin-top:0;color:var(--navy);">1. Academic Governance Regimes</h3>
+    <div class="presets">
+      <button onclick="setPreset(24,0,0,0,0)">E1: BAU (24m Quota)</button>
+      <button onclick="setPreset(24,0,0,1,0)">E2: Aggressive APC</button>
+      <button onclick="setPreset(36,1,0,0,0.5)">E3: 36m + DORA</button>
+      <button onclick="setPreset(36,1,1,0,1)">E5: Full Re-Coupling</button>
+      <button class="primary" onclick="downloadCSV()">Download 2023–2050 RK4 CSV</button>
+    </div>
+    <h3 style="color:var(--navy);">2. Control &amp; Policy Levers (&lambda; vs. &tau;)</h3>
+    <div class="sl"><div><span>Evaluation Window &lambda; (months)</span><span id="v_win">36 mo</span></div><input id="s_win" type="range" min="18" max="48" step="6" value="36" oninput="runSim()"></div>
+    <div class="sl"><div><span>DORA / Valencia Basket Weight</span><span id="v_dora">1.00</span></div><input id="s_dora" type="range" min="0" max="1" step="0.1" value="1.0" oninput="runSim()"></div>
+    <div class="sl"><div><span>SCImago IRIS Integrity Audit</span><span id="v_iris">1.00</span></div><input id="s_iris" type="range" min="0" max="1" step="0.1" value="1.0" oninput="runSim()"></div>
+    <div class="sl"><div><span>Cash-per-Paper / APC Surge</span><span id="v_apc">0.00</span></div><input id="s_apc" type="range" min="0" max="1" step="0.1" value="0.0" oninput="runSim()"></div>
+    <div class="sl"><div><span>Protected Research Time</span><span id="v_prot">1.00</span></div><input id="s_prot" type="range" min="0" max="1" step="0.1" value="1.0" oninput="runSim()"></div>
+  </aside>
+  <main>
+    <div class="kpis">
+      <div class="kpi"><div class="t">Motivated Talent T(2050)</div><div class="v" id="k_t">0.0</div></div>
+      <div class="kpi"><div class="t">Territory Quality Q(2050)</div><div class="v" id="k_q">0.0</div></div>
+      <div class="kpi"><div class="t">Ranking Map Score M(2050)</div><div class="v" id="k_m">0.0</div></div>
+      <div class="kpi"><div class="t">Faculty Compliance (%)</div><div class="v" id="k_c">0.0%</div></div>
+    </div>
+    <div class="charts">
+      <div class="card">
+        <h4 style="margin:0 0 6px;">(a) Ontological Decoupling: Ranking Map M(t) vs. Talent T(t)</h4>
+        <div class="legend">
+          <span><i class="dot" style="background:#008080;"></i>Motivated Talent T(t)</span>
+          <span><i class="dot" style="background:#0f2648;"></i>Territory Quality Q(t)</span>
+          <span><i class="dot" style="background:#b92323;"></i>Ranking Map Score M(t)</span>
+        </div>
+        <svg id="g_dec" class="chart" viewBox="0 0 540 235"></svg>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 6px;">(b) Faculty Compliance (%) &amp; Severe Burnout (%)</h4>
+        <div class="legend">
+          <span><i class="dot" style="background:#008080;"></i>Organic Compliance (%)</span>
+          <span><i class="dot" style="background:#ba7c0e;"></i>Severe Burnout (%)</span>
+        </div>
+        <svg id="g_soc" class="chart" viewBox="0 0 540 235"></svg>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+const T0 = 2023.0, TF = 2050.0, DT = 0.0625;
+let lastRows = [];
+function aux(st, p) {
+  const T = Math.max(5, Math.min(115, st[0])), Q = Math.max(5, Math.min(115, st[1]));
+  const M = Math.max(0, Math.min(100, st[2])), E = Math.max(0, Math.min(100, st[3]));
+  const rc = Math.max(0, (40.0 - p.win) / 40.0);
+  const pk = Math.max(0.08, Math.min(2.2, (0.45 + 0.95*rc + 0.55*p.apc)*(1 - 0.52*p.dora)*(1 - 0.35*p.prot)));
+  const comp = Math.min(94, Math.max(18, 33.3 * (p.win / 24.0) * (1 + 0.65*p.dora) * (T / 100)));
+  const gam = Math.max(0, (pk - 0.32) * 3.8 * (1 - 0.78*p.iris) * (1 - 0.50*p.dora));
+  const purga = (E > 26.0 && p.iris < 0.5) ? 1.0 : 0.0;
+  const fatiga = Math.max(0, (100.0 - T) / 100.0);
+  const burn = Math.min(78, Math.max(8, 43.0 * (pk / 0.85) * (1 - 0.55*p.prot) * (0.78 + 0.55*fatiga) - 10.0*p.prot*(T/115)));
+  return { T, Q, M, E, pk, comp, gam, purga, burn };
+}
+function deriv(st, p) {
+  const a = aux(st, p);
+  const dT = (2.1 + 1.8*p.dora + 1.5*p.prot)*(a.Q/100) - a.T*(0.018 + 0.036*a.pk*(1 - 0.58*p.prot)) - a.T*0.012*Math.max(0, a.pk - 0.55)*(1 - 0.65*p.dora);
+  const dQ = (3.4 + 2.6*p.dora + 1.8*p.prot)*(a.T/100)*(1 - a.Q/112) - a.Q*(0.014 + 0.028*a.pk*(1 - 0.62*p.dora));
+  const dM = 0.065*(a.Q - a.M) + 2.85*a.gam*(1 - a.M/95)*(1 - a.purga) - (a.purga > 0.5 ? 0.36*a.M : 0.02*a.M*(a.E/100));
+  const dE = 1.65*a.gam - (0.35 + 1.8*p.iris)*a.E*0.12;
+  const dB = (280 + 520*p.apc)*(1 + 0.8*a.gam)*(1 - 0.45*p.dora);
+  const dP = (18 + 16*p.dora)*(a.T/100)*(a.Q/100);
+  return [dT, dQ, dM, dE, dB, dP];
+}
+function sim(p) {
+  let y = [100, 100, 18, 0, 0, 0];
+  const steps = Math.round((TF - T0)/DT), stride = Math.round(1/DT), out = [];
+  for (let s = 0; s <= steps; s++) {
+    const t = T0 + s*DT;
+    if (s % stride === 0) {
+      const a = aux(y, p);
+      out.push({ t: Math.round(t), T: y[0], Q: y[1], M: y[2], comp: a.comp, burn: a.burn });
+    }
+    if (s === steps) break;
+    const k1 = deriv(y, p);
+    const k2 = deriv(y.map((v,i)=>v+0.5*DT*k1[i]), p);
+    const k3 = deriv(y.map((v,i)=>v+0.5*DT*k2[i]), p);
+    const k4 = deriv(y.map((v,i)=>v+DT*k3[i]), p);
+    y = y.map((v,i)=>v + (DT/6)*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));
+    y[0]=Math.max(5,Math.min(115,y[0])); y[1]=Math.max(5,Math.min(115,y[1])); y[2]=Math.max(0,Math.min(100,y[2])); y[3]=Math.max(0,y[3]);
+  }
+  return out;
+}
+function drawSVG(id, rows, series, maxY) {
+  const svg = document.getElementById(id), ns = "http://www.w3.org/2000/svg";
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const W=540, Ht=235, L=46, R=14, T=12, B=26;
+  const xp = t => L + ((t - T0)/(TF - T0))*(W-L-R), yp = v => Ht - B - (v/maxY)*(Ht-T-B);
+  for (let i=0;i<=4;i++) {
+    const val = (maxY/4)*i, yy = yp(val);
+    const ln = document.createElementNS(ns,"line");
+    ln.setAttribute("x1",L); ln.setAttribute("y1",yy); ln.setAttribute("x2",W-R); ln.setAttribute("y2",yy);
+    ln.setAttribute("stroke","#e5ecf4"); svg.appendChild(ln);
+    const tx = document.createElementNS(ns,"text");
+    tx.setAttribute("x","4"); tx.setAttribute("y",yy+4); tx.setAttribute("fill","#64748b"); tx.setAttribute("font-size","10");
+    tx.textContent = val.toFixed(0); svg.appendChild(tx);
+  }
+  series.forEach(([k,col,dash])=>{
+    const d = rows.map((r,i)=>(i===0?"M ":"L ")+xp(r.t).toFixed(1)+" "+yp(r[k]).toFixed(1)).join(" ");
+    const path = document.createElementNS(ns,"path");
+    path.setAttribute("d",d); path.setAttribute("fill","none"); path.setAttribute("stroke",col); path.setAttribute("stroke-width","2.6");
+    if (dash) path.setAttribute("stroke-dasharray","6,4");
+    svg.appendChild(path);
+  });
+}
+function setPreset(w, d, ir, ap, pr) {
+  document.getElementById("s_win").value = w;
+  document.getElementById("s_dora").value = d;
+  document.getElementById("s_iris").value = ir;
+  document.getElementById("s_apc").value = ap;
+  document.getElementById("s_prot").value = pr;
+  runSim();
+}
+function runSim() {
+  const p = {
+    win: +document.getElementById("s_win").value,
+    dora: +document.getElementById("s_dora").value,
+    iris: +document.getElementById("s_iris").value,
+    apc: +document.getElementById("s_apc").value,
+    prot: +document.getElementById("s_prot").value
+  };
+  document.getElementById("v_win").textContent = p.win + " mo";
+  document.getElementById("v_dora").textContent = p.dora.toFixed(2);
+  document.getElementById("v_iris").textContent = p.iris.toFixed(2);
+  document.getElementById("v_apc").textContent = p.apc.toFixed(2);
+  document.getElementById("v_prot").textContent = p.prot.toFixed(2);
+  lastRows = sim(p);
+  const f = lastRows[lastRows.length - 1];
+  document.getElementById("k_t").textContent = f.T.toFixed(1);
+  document.getElementById("k_q").textContent = f.Q.toFixed(1);
+  document.getElementById("k_m").textContent = f.M.toFixed(1);
+  document.getElementById("k_c").textContent = f.comp.toFixed(1) + "%";
+  drawSVG("g_dec", lastRows, [["T","#008080",false],["Q","#0f2648",true],["M","#b92323",false]], 115);
+  drawSVG("g_soc", lastRows, [["comp","#008080",false],["burn","#ba7c0e",true]], 100);
+}
+function downloadCSV() {
+  const hdr = "Year,Motivated_Talent_T,Territory_Quality_Q,Ranking_Map_M,Compliance_Pct,Burnout_Pct\n";
+  const body = lastRows.map(r=>[r.t,r.T.toFixed(2),r.Q.toFixed(2),r.M.toFixed(2),r.comp.toFixed(1),r.burn.toFixed(1)].join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([hdr+body], {type:"text/csv"}));
+  a.download = "sim_university_rankings_indicator_trap.csv";
+  a.click();
+}
+runSim();
+</script>
+</body>
+</html>
